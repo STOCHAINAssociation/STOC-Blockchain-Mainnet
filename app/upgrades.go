@@ -224,6 +224,12 @@ const (
 	// amount of ustoc from 7 hardcoded foundation wallets (see
 	// v504FoundationBurns). It changes no module, parameter or store layout.
 	UpgradeNameV504 = "v5.0.4"
+
+	// UpgradeNameV505 ships the December 2026 upstream security patches:
+	// cosmos-sdk v0.53.9, cometbft v0.38.27 and the cosmos/evm v0.6.4..v0.6.6
+	// advisories backported into the in-tree fork. It only runs module
+	// migrations (none expected); it changes no parameter or store layout.
+	UpgradeNameV505 = "v5.0.5"
 )
 
 // RegisterUpgradeHandlers registers the upgrade handlers for the app.
@@ -406,6 +412,9 @@ func (app *App) RegisterUpgradeHandlers() {
 	// v5.0.4: one-time foundation burn (see UpgradeNameV504).
 	app.UpgradeKeeper.SetUpgradeHandler(UpgradeNameV504, app.upgradeHandlerV504)
 
+	// v5.0.5: December 2026 security patches, binary-only (see UpgradeNameV505).
+	app.UpgradeKeeper.SetUpgradeHandler(UpgradeNameV505, app.upgradeHandlerV505)
+
 	upgradeInfo, err := app.UpgradeKeeper.ReadUpgradeInfoFromDisk()
 	if err != nil {
 		panic(fmt.Sprintf("failed to read upgrade info from disk: %s", err))
@@ -425,7 +434,12 @@ func (app *App) RegisterUpgradeHandlers() {
 		app.SetStoreLoader(upgradetypes.UpgradeStoreLoader(upgradeInfo.Height, &storeUpgrades))
 	}
 
-	// v3-fix-evm-denom + v5.0.0 + v5.0.3 + v5.0.4: no new stores needed.
+	// v3-fix-evm-denom + v5.0.0 + v5.0.3 + v5.0.4 + v5.0.5: no new stores needed.
+}
+
+// upgradeHandlerV505 is the v5.0.5 upgrade handler: module migrations only.
+func (app *App) upgradeHandlerV505(ctx context.Context, _ upgradetypes.Plan, fromVM module.VersionMap) (module.VersionMap, error) {
+	return app.ModuleManager.RunMigrations(ctx, app.Configurator(), fromVM)
 }
 
 // upgradeHandlerV503 is the v5.0.3 upgrade handler. Idempotent: running it
