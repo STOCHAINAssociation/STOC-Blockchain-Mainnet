@@ -325,7 +325,17 @@ func (m *ExperimentalEVMMempool) recheckAnteCheck(txs []*ethtypes.Transaction) [
 			errs[i] = err
 			continue
 		}
+		// The latest context carries no tx bytes, and the EVM ante handler
+		// requires them to match the canonical encoding of the transaction
+		// (GHSA-vpqf-rvwx-h9gr). Without them every recheck-dropped tx fails
+		// the ante simulation and is never re-broadcast.
+		txBytes, err := m.txConfig.TxEncoder()(sdkTx)
+		if err != nil {
+			errs[i] = err
+			continue
+		}
 		txCtx, write := shared.CacheContext()
+		txCtx = txCtx.WithTxBytes(txBytes)
 		if _, err := m.anteHandler(txCtx, sdkTx, true); err != nil {
 			errs[i] = err
 			continue

@@ -353,3 +353,11 @@ func TestChainConfigValidate(t *testing.T) {
 		}
 	}
 }
+
+// STO Chain keeps the Prague rule set: Osaka is a separate protocol change
+// (upstream dfbf870f switched it on; that part is not taken).
+func TestDefaultChainConfigKeepsOsakaDisabled(t *testing.T) {
+	cfg := types.DefaultChainConfig(0).EthereumConfig(nil)
+	require.False(t, cfg.IsOsaka(cfg.LondonBlock, 0))
+	require.True(t, cfg.IsPrague(cfg.LondonBlock, 0))
+}

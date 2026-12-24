@@ -101,8 +101,12 @@ func DefaultChainConfig(evmChainID uint64) *ChainConfig {
 		ShanghaiTime:        &shanghaiTime,
 		CancunTime:          &cancunTime,
 		PragueTime:          &pragueTime,
-		OsakaTime:           nil,
-		VerkleTime:          nil,
+		// Osaka stays off: upstream dfbf870f also switched it on, but the Osaka
+		// compatibility changes (8861e338) are not backported and the rule set
+		// (CLZ, native P256VERIFY, EIP-7825 gas cap, modexp repricing) is a separate
+		// protocol change for STO Chain.
+		OsakaTime:  nil,
+		VerkleTime: nil,
 	}
 	return cfg
 }
