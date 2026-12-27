@@ -570,7 +570,15 @@ func (m *ExperimentalEVMMempool) shouldRemoveFromEVMPool(tx sdk.Tx) (remove bool
 	// re-broadcast simulation and later verdicts until the next block, even
 	// for txs that were never included. The branch is never written back.
 	ctx, _ = ctx.CacheContext()
-	_, err = m.anteHandler(ctx, tx, true)
+	// The latest context carries no tx bytes, and the EVM ante handler requires
+	// them to match the canonical encoding of the transaction.
+	txBytes, err := m.txConfig.TxEncoder()(tx)
+	if err != nil {
+		m.logger.Debug("cannot encode transaction for validation, keeping transaction", "error", err)
+		return false
+	}
+
+	_, err = m.anteHandler(ctx.WithTxBytes(txBytes), tx, true)
 	// Keep nonce gap transactions, remove others that fail validation
 	if errors.Is(err, ErrNonceGap) || errors.Is(err, sdkerrors.ErrInvalidSequence) || errors.Is(err, sdkerrors.ErrOutOfGas) {
 		m.logger.Debug("nonce gap detected, keeping transaction", "error", err)
