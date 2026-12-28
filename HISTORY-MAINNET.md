@@ -361,7 +361,7 @@ git clone https://github.com/STOCHAINAssociation/STOC-Blockchain-Mainnet.git
 cd STOC-Blockchain-Mainnet && git checkout v5.0.6 && make install
 
 stocd init <moniker> --chain-id stoc
-curl -s https://api-stoc-mainnet.stochainscan.io/rpc/genesis | jq '.result.genesis' > ~/.stoc/config/genesis.json
+curl -fsSL https://raw.githubusercontent.com/STOCHAINAssociation/STOC-Blockchain-Mainnet/main/genesis/genesis-mainnet.json -o ~/.stoc/config/genesis.json
 curl -L -o snapshot.tar.gz https://api-sync-stoc-mainnet.stochainscan.io/snapshots/download-latest
 tar -xzf snapshot.tar.gz -C ~/.stoc
 ```

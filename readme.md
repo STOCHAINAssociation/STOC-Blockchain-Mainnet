@@ -76,8 +76,8 @@ stocd version
 ### Run a Node
 
 1. Build `stocd` as above and run `stocd init <moniker> --chain-id stoc`.
-2. Fetch the genesis file from the public RPC:
-   `curl -s https://rpc-stoc-mainnet.stochainscan.io/genesis | jq '.result.genesis' > ~/.stoc/config/genesis.json`
+2. Download the [genesis file](./genesis/genesis-mainnet.json) (SHA256 `0f880cdcf22b5152995f655cfcc1af19c47f8630d08ec2445e8a8c45f96a9f0d`):
+   `curl -fsSL https://raw.githubusercontent.com/STOCHAINAssociation/STOC-Blockchain-Mainnet/main/genesis/genesis-mainnet.json -o ~/.stoc/config/genesis.json`
 3. In `~/.stoc/config/app.toml` set `minimum-gas-prices = "0.001ustoc"` and, under `[evm]`, `evm-chain-id = 1306`.
 4. Either restore the latest snapshot, or replay from block 1 by following [HISTORY-MAINNET.md](./HISTORY-MAINNET.md).
 
