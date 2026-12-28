@@ -4,10 +4,10 @@
 
 Which source produced which range of blocks, from genesis to the current head.
 
-Mainnet has run **ten** binaries since it launched on 2025-04-24. Only **five** of those changes
+Mainnet has run **eleven** binaries since it launched on 2025-04-24. Only **six** of those changes
 went through governance; the other five were swapped in without a proposal, so nothing on chain records
 them. Anyone replaying the chain from block 1 needs every one up to `v5.0.0`, in order, then `v5.0.3` from
-block 7,946,000 and `v5.0.4` from block 8,126,220, or their app hash diverges and the node stops.
+block 7,946,000, `v5.0.4` from block 8,126,220 and `v5.0.6` from block 8,717,160, or their app hash diverges and the node stops.
 
 Replaying up to `v5.0.0` takes **eight** steps for seven binaries, because no single source reproduces
 the `v2-evm` range on its own. See the `v2-evm` note below — two sources in sequence reproduce the same
@@ -19,7 +19,8 @@ A whole number is a governance upgrade and matches the plan name recorded on cha
 binary swapped **without** a proposal — those boundaries were found by re-executing the chain and
 comparing app hashes, not from any on-chain record.
 
-**v4 does not exist on mainnet.** The release after `v3.1` is `v5.0.0`.
+**v4 does not exist on mainnet.** The release after `v3.1` is `v5.0.0`. `v5.0.5` was published but never ran on
+mainnet: `v5.0.6` contains it and replaced it before any proposal.
 
 ## The map
 
@@ -36,13 +37,14 @@ comparing app hashes, not from any on-chain record.
 | `v5.0.0` | 6,408,100 | 7,945,999 | [`v5.0.0`](../../tree/phase/v5.0.0) | `go1.25.8` | ✔ prop #5 | replay-verified |
 | `v5.0.1` | rolling swap from 2026-08-28 | 7,945,999 | [`v5.0.1`](../../tree/v5.0.1) | `go1.25.8` | — | app-hash-identical to `v5.0.0` |
 | `v5.0.3` | 7,946,000 | 8,126,219 | [`v5.0.3`](../../tree/v5.0.3) | `go1.26.10` | ✔ prop #6 | superseded by `v5.0.4` at 8,126,220 (ran on mainnet from 2026-11-08, upgrade block time 09:57:27 UTC) |
-| `v5.0.4` | 8,126,220 | head | [`v5.0.4`](../../tree/v5.0.4) | `go1.26.11` | ✔ prop #9 | running on mainnet since 2026-11-20 (upgrade block time 05:57:34 UTC) |
+| `v5.0.4` | 8,126,220 | 8,717,159 | [`v5.0.4`](../../tree/v5.0.4) | `go1.26.11` | ✔ prop #9 | superseded by `v5.0.6` at 8,717,160 (ran on mainnet from 2026-11-20, upgrade block time 05:57:34 UTC) |
+| `v5.0.6` | 8,717,160 | head | [`v5.0.6`](../../tree/v5.0.6) | `go1.26.12` | ✔ prop #10 | running on mainnet since 2026-12-28 (upgrade block time 06:45:14 UTC) |
 
-`v5.0.4` (tag `v5.0.4`) is the binary mainnet runs today, from the governance upgrade at block 8,126,220
-on 2026-11-20. Before it, `v5.0.3` ran from the governance upgrade at block 7,946,000 on 2026-11-08, and before that `v5.0.1` ran from 2026-08-28: nodes switched to it one at a time, with no
+`v5.0.6` (tag `v5.0.6`) is the binary mainnet runs today, from the governance upgrade at block 8,717,160
+on 2026-12-28. Before it, `v5.0.4` ran from the governance upgrade at block 8,126,220 on 2026-11-20. Before that, `v5.0.3` ran from the governance upgrade at block 7,946,000 on 2026-11-08, and before that `v5.0.1` ran from 2026-08-28: nodes switched to it one at a time, with no
 proposal and no halt, so it has no single start height. It is app-hash-identical to `v5.0.0` and owns no
 separate replay range — a `v5.0.0` binary re-executes the same blocks to the same hashes. Use `v5.0.1`
-(or `v5.0.0`) up to 7,945,999, `v5.0.3` from 7,946,000 to 8,126,219, and `v5.0.4` from 8,126,220. See *What each version changes* below.
+(or `v5.0.0`) up to 7,945,999, `v5.0.3` from 7,946,000 to 8,126,219, `v5.0.4` from 8,126,220 to 8,717,159, and `v5.0.6` from 8,717,160. See *What each version changes* below.
 
 Every source up to `v5.0.0` is a tag with a matching branch, `phase/<tag>`, and is only tagged once a node
 has re-executed its range from block 1 and matched mainnet. `v5.0.1` is tag `v5.0.1` on `main`, verified
@@ -139,6 +141,23 @@ inferred.
   To verify it yourself: read `finalize_block_events` from `/block_results?height=8126220` on any RPC, compare the
   seven wallets' balances at heights 8,126,219 and 8,126,220, and check that
   `/cosmos/upgrade/v1beta1/applied_plan/v5.0.4` returns `8126220`.
+
+- **v5.0.6** — governance upgrade `v5.0.6` (proposal #10, expedited, "Upgrade to v5.0.6 (December 2026 security patches)
+  and cap block gas at 100,000,000", height **8,717,160**; voting ended 2026-12-28 06:19:58 UTC, passed). Security release,
+  state-breaking. cosmos-sdk v0.53.9, CometBFT v0.38.27, upstream cosmos/evm **v0.6.5** and **v0.6.6** security fixes
+  backported, `cosmos/iavl` v1.2.8. The upgrade handler only runs module migrations. It also fixes a node-level issue:
+  a read query served while a block was being committed could leave a stale value in the node's state cache, and that node
+  then computed a wrong app hash and stopped. Funds and consensus were not affected. Go 1.26.12. Source: tag `v5.0.6`,
+  commit `d30b0522d064cb80a2828f4b0db96cb77b72989e`. Release binary (linux/amd64, `-trimpath`) SHA256
+  `94fc5940470387e62a29770dbb6517917e009ecca0c58ec7ae42d30f2a8db6c4`, the same hash written in the proposal's plan
+  `info`. Run `v5.0.4` up to block 8,717,159; the `v5.0.4` node halts at 8,717,160 with `UPGRADE "v5.0.6" NEEDED` and must
+  be restarted on `v5.0.6`. A `v5.0.6` binary started before 8,717,160 stops with `BINARY UPDATED BEFORE TRIGGER`.
+
+  The same proposal set the consensus parameter `block.max_gas` from `-1` (unlimited) to `100000000`. It took effect when
+  the proposal passed, while the chain was still on `v5.0.4`; a replay applies it by itself.
+
+  The upgrade block's header time is 2026-12-28T06:45:14Z. The chain resumed about 30 seconds after the halt, and the app
+  hash in the header of block 8,717,165 matched on every node checked.
 
 ## Three things that will cost you a day if you miss them
 
@@ -238,7 +257,7 @@ loop instead of stopping. The wrong hash is already committed by then.
 
 ## Building
 
-`GOTOOLCHAIN=go1.24.3` builds every tag except `v5.0.0` and `v5.0.1`, whose `go.mod` requires go ≥ 1.25.8, `v5.0.3`, which requires go ≥ 1.26.10, and `v5.0.4`, which requires go ≥ 1.26.11. Do not
+`GOTOOLCHAIN=go1.24.3` builds every tag except `v5.0.0` and `v5.0.1`, whose `go.mod` requires go ≥ 1.25.8, `v5.0.3`, which requires go ≥ 1.26.10, `v5.0.4`, which requires go ≥ 1.26.11, and `v5.0.6`, which requires go ≥ 1.26.12. Do not
 simply use the newest Go for all of them — `v1.1` fails to compile on Go 1.25, because
 `bytedance/sonic` v1.13.2 reaches into runtime internals that release removed.
 
@@ -266,6 +285,10 @@ CGO_ENABLED=1 GOTOOLCHAIN=go1.26.10 go build -o ~/stocd-bins/stocd_v5.0.3 ./cmd/
 # From the v5.0.4 upgrade height (8,126,220) on.
 git checkout v5.0.4
 CGO_ENABLED=1 GOTOOLCHAIN=go1.26.11 go build -o ~/stocd-bins/stocd_v5.0.4 ./cmd/stocd
+
+# From the v5.0.6 upgrade height (8,717,160) on.
+git checkout v5.0.6
+CGO_ENABLED=1 GOTOOLCHAIN=go1.26.12 go build -o ~/stocd-bins/stocd_v5.0.6 ./cmd/stocd
 ```
 
 Each tag also has a branch of the same name under `phase/`, for example `git checkout phase/v3`.
@@ -305,6 +328,9 @@ what your node must hold after executing H−1.
 | 6,408,099 | `9B1D4E0032A49C414122893FD0B4100ED9EE3DB07E3109974DA2607888647D01` |
 | 6,408,100 | `AFD78BE6C4B343CD336EDE6FD4D3EEBC997B65BD4F9E3BEB63AB8B67FBFEC457` |
 | 6,408,101 | `C9701C0F809C5986DE8D3333BA8DF75BCE154885DACFBD49FE99A22488FEB370` |
+| 8,717,160 | `CF14E98AAE65DAC068FE19319933061808C1355DF0EF661C5E72174DCC15D44C` |
+| 8,717,161 | `3F503F971F49A0E86BAC4829A803F78E234A358F0F5FE7BFE772F7DD65B03720` |
+| 8,717,165 | `A7AD698388712FC6900369E116470EF062EB680068E23C0BA658B461CB4D4B2E` |
 
 The 4,455,468 and 4,794,078 rows are the two that catch a wrong binary choice earliest: the first
 distinguishes `v2-evm` from `v2-evm-tail` at the EVM upgrade, the second distinguishes `v3.1` from
@@ -332,7 +358,7 @@ snapshot restores in under an hour and needs none of the above:
 
 ```bash
 git clone https://github.com/STOCHAINAssociation/STOC-Blockchain-Mainnet.git
-cd STOC-Blockchain-Mainnet && git checkout v5.0.4 && make install
+cd STOC-Blockchain-Mainnet && git checkout v5.0.6 && make install
 
 stocd init <moniker> --chain-id stoc
 curl -s https://api-stoc-mainnet.stochainscan.io/rpc/genesis | jq '.result.genesis' > ~/.stoc/config/genesis.json
