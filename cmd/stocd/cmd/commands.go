@@ -5,8 +5,10 @@ import (
 	"io"
 
 	"cosmossdk.io/log"
+	"cosmossdk.io/store/cache"
 	confixcmd "cosmossdk.io/tools/confix/cmd"
 	dbm "github.com/cosmos/cosmos-db"
+	"github.com/cosmos/cosmos-sdk/baseapp"
 	"github.com/cosmos/cosmos-sdk/client"
 	"github.com/cosmos/cosmos-sdk/client/debug"
 	"github.com/cosmos/cosmos-sdk/client/flags"
@@ -21,10 +23,12 @@ import (
 	genutilcli "github.com/cosmos/cosmos-sdk/x/genutil/client/cli"
 	cosmosevmcmd "github.com/cosmos/evm/client"
 	cosmosevmserver "github.com/cosmos/evm/server"
+	"github.com/spf13/cast"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 
 	"stoc/app"
+	"stoc/app/storecache"
 )
 
 func initRootCmd(
@@ -123,6 +127,10 @@ func newApp(
 	appOpts servertypes.AppOptions,
 ) servertypes.Application {
 	baseappOptions := server.DefaultBaseappOptions(appOpts)
+	if cast.ToBool(appOpts.Get(server.FlagInterBlockCache)) {
+		// Use the app inter-block cache.
+		baseappOptions = append(baseappOptions, baseapp.SetInterBlockCache(storecache.NewManager(cache.DefaultCommitKVStoreCacheSize)))
+	}
 
 	app, err := app.New(
 		logger, db, traceStore, true,

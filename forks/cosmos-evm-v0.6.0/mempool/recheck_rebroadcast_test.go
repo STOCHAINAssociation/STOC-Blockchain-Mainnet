@@ -16,6 +16,7 @@ import (
 	abci "github.com/cometbft/cometbft/abci/types"
 	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
 
+	evmante "github.com/cosmos/evm/ante/evm"
 	"github.com/cosmos/evm/config"
 	"github.com/cosmos/evm/encoding"
 	"github.com/cosmos/evm/mempool"
@@ -332,4 +333,55 @@ func TestRecheckDrop_PromotionRebroadcastRejectedIsTracked(t *testing.T) {
 	sent := h.takeSent()
 	require.Len(t, sent, 1)
 	require.Equal(t, tx.Hash(), sent[0].Hash())
+}
+
+// withEncodingCheckAnte makes the mocked ante handler enforce the canonical
+// envelope check of the real EVM ante (GHSA-vpqf-rvwx-h9gr) on ctx.TxBytes().
+// hp is set once the harness exists; the ante handler reads its anteErr.
+func withEncodingCheckAnte(hp **recheckHarness) harnessOption {
+	return func(cfg *mempool.EVMMempoolConfig, _ *func(int64, bool) (sdk.Context, error)) {
+		cfg.AnteHandler = func(ctx sdk.Context, tx sdk.Tx, _ bool) (sdk.Context, error) {
+			if h := *hp; h != nil {
+				h.mu.Lock()
+				anteErr := h.anteErr
+				h.mu.Unlock()
+				if anteErr != nil {
+					return ctx, anteErr
+				}
+			}
+			for _, msg := range tx.GetMsgs() {
+				ethMsg, ok := msg.(*vmtypes.MsgEthereumTx)
+				if !ok {
+					continue
+				}
+				if err := evmante.ValidateTxEncoding(ethMsg, ctx.TxBytes()); err != nil {
+					return ctx, err
+				}
+			}
+			return ctx, nil
+		}
+	}
+}
+
+// The re-broadcast ante simulation must run with the canonical tx bytes:
+// without them the canonical-envelope check rejects every tx and a
+// recheck-dropped tx is never re-broadcast.
+func TestRecheckDrop_RebroadcastPassesCanonicalEncodingCheck(t *testing.T) {
+	var h *recheckHarness
+	h = newRecheckHarness(t, withEncodingCheckAnte(&h))
+	key, _ := crypto.GenerateKey()
+	victim := h.signTx(key, 0, 1_000_000_000)
+	h.addPending(victim)
+	bz := h.cometTxBytes(victim)
+
+	h.setBaseFee(1_125_000_000)
+	res := h.recheck(bz, errBelowBaseFee)
+	require.NotEqual(t, uint32(0), res.Code)
+	require.True(t, h.mp.RecheckDroppedHas(victim.Hash()))
+
+	h.setBaseFee(1_000_000_000)
+	h.mp.ProcessRecheckDropped()
+	sent := h.takeSent()
+	require.Len(t, sent, 1, "tx must pass the canonical-encoding ante and be re-broadcast")
+	require.Equal(t, victim.Hash(), sent[0].Hash())
 }
