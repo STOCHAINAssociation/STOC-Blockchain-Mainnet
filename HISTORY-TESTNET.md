@@ -18,7 +18,8 @@ Genesis time `2026-09-30T10:27:47Z`, initial height 1. Four nodes: three validat
 | `v5.0.1` | 1 (genesis) | rolling swap 2026-10-30 | tag [`v5.0.1`](../../tree/v5.0.1) | `go1.25.8` | — (genesis) | `0ab5a710536562ce31ba4bc3773aa81e0ee15dcc9f94efde9bf3100a1a26d723` |
 | `v5.0.2` | rolling swap 2026-10-30 | 586,279 | not published — non-consensus, folded into `v5.0.3` | `go1.26.10` | — (rolling swap) | `336192802e166f458bdd7f1a13532a2328e9967c1d235a367c6a74001123f417` |
 | `v5.0.3` | 586,280 | 607,279 | tag [`v5.0.3`](../../tree/v5.0.3) | `go1.26.10` | ✔ prop #2 | `d81a0a023d6ce0deb7d2f4581738b5693b3934ee5b3424b988b75d6db873a2f5` |
-| `v6.0.0-rc3` | 607,280 | head | published with the `v6.0.0` release | `go1.26.10` | ✔ prop #3 | `3d7c4829a48a4f2329f3faef1cb2b5eba943e80bb9ed597003f00e4ff56b36f9` |
+| `v6.0.0-rc3` | 607,280 | rolling swap 2026-12-27 / 28 | published with the `v6.0.0` release | `go1.26.10` | ✔ prop #3 | `3d7c4829a48a4f2329f3faef1cb2b5eba943e80bb9ed597003f00e4ff56b36f9` |
+| `v6.0.0-rc3` + state cache fix | rolling swap 2026-12-27 / 28 | head | published with the `v6.0.0` release | `go1.26.10` | — (rolling swap) | `1436a893e0e8fbda3de21f64b190f7ad4bdacc86001103e8270ed4ed245f6a72` |
 
 Hashes are of the binaries the testnet nodes actually run. A build of the same source on another machine can
 have a different hash and still produce the same app hashes.
@@ -42,6 +43,8 @@ have a different hash and still produce the same app hashes.
   base denom `utstoc` → `atstoc`, every amount ×10¹², 1 TSTOC is still 1 TSTOC. Fees after the upgrade are paid
   in `atstoc`; the node minimum gas price becomes `1000000000atstoc` (`0.001utstoc` before). The EVM side is
   unchanged (it already used 18 decimals). Not yet scheduled on mainnet.
+- **v6.0.0-rc3 + state cache fix** — same state cache fix as mainnet `v5.0.6` (see [HISTORY-MAINNET.md](HISTORY-MAINNET.md)).
+  App-hash-identical to `v6.0.0-rc3`, so nodes were swapped one at a time with no proposal.
 
 ### Node configuration that changed with an upgrade
 
