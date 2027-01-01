@@ -19,7 +19,8 @@ Genesis time `2026-09-30T10:27:47Z`, initial height 1. Four nodes: three validat
 | `v5.0.2` | rolling swap 2026-10-30 | 586,279 | not published — non-consensus, folded into `v5.0.3` | `go1.26.10` | — (rolling swap) | `336192802e166f458bdd7f1a13532a2328e9967c1d235a367c6a74001123f417` |
 | `v5.0.3` | 586,280 | 607,279 | tag [`v5.0.3`](../../tree/v5.0.3) | `go1.26.10` | ✔ prop #2 | `d81a0a023d6ce0deb7d2f4581738b5693b3934ee5b3424b988b75d6db873a2f5` |
 | `v6.0.0-rc3` | 607,280 | rolling swap 2026-12-27 / 28 | published with the `v6.0.0` release | `go1.26.10` | ✔ prop #3 | `3d7c4829a48a4f2329f3faef1cb2b5eba943e80bb9ed597003f00e4ff56b36f9` |
-| `v6.0.0-rc3` + state cache fix | rolling swap 2026-12-27 / 28 | head | published with the `v6.0.0` release | `go1.26.10` | — (rolling swap) | `1436a893e0e8fbda3de21f64b190f7ad4bdacc86001103e8270ed4ed245f6a72` |
+| `v6.0.0-rc3` + state cache fix | rolling swap 2026-12-27 / 28 | 1,410,247 | published with the `v6.0.0` release | `go1.26.10` | — (rolling swap) | `1436a893e0e8fbda3de21f64b190f7ad4bdacc86001103e8270ed4ed245f6a72` |
+| `v6.0.0-rc5` | 1,410,248 | head | published with the `v6.0.0` release | `go1.26.12` | ✔ prop #4 | `3c15219e99e26380e800ed56dea6f4c8716154d98b2d62311437839f0cb86561` |
 
 Hashes are of the binaries the testnet nodes actually run. A build of the same source on another machine can
 have a different hash and still produce the same app hashes.
@@ -31,6 +32,7 @@ have a different hash and still produce the same app hashes.
 | #1 | 2026-10-08 | feemarket params: base fee enabled (EIP-1559), parity with mainnet. No binary change. |
 | #2 | 2026-11-06 | software upgrade `v5.0.3` at height 586,280 (block time 2026-11-06 04:37:23 UTC). |
 | #3 | 2026-11-07 | software upgrade `v6.0.0` at height 607,280 (block time 2026-11-07 12:12:26 UTC). |
+| #4 | 2026-12-30 | software upgrade (plan `v5.0.6`, binary `v6.0.0-rc5`) at height 1,410,248 (block time 2026-12-30 10:35:30 UTC). |
 
 ### What each version changes
 
@@ -45,6 +47,8 @@ have a different hash and still produce the same app hashes.
   unchanged (it already used 18 decimals). Not yet scheduled on mainnet.
 - **v6.0.0-rc3 + state cache fix** — same state cache fix as mainnet `v5.0.6` (see [HISTORY-MAINNET.md](HISTORY-MAINNET.md)).
   App-hash-identical to `v6.0.0-rc3`, so nodes were swapped one at a time with no proposal.
+- **v6.0.0-rc5** — the 18-decimal release candidate plus everything in mainnet `v5.0.6`, including the December
+  security updates. It changes consensus code, so it went through governance instead of a rolling swap.
 
 ### Node configuration that changed with an upgrade
 
