@@ -149,4 +149,6 @@ For technical questions about running a node or building from source, contact de
 
 ## License
 
-See [LICENSE](./LICENSE) for details.
+Copyright 2025-2027 XCLUSIVE COMPANY LIMITED. Licensed under the Apache License 2.0, see [LICENSE](./LICENSE).
+
+Third-party code keeps its own license and copyright, including the Cosmos EVM code in [forks/cosmos-evm-v0.6.0](./forks/cosmos-evm-v0.6.0/LICENSE).
